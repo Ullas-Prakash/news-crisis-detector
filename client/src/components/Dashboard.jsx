@@ -47,8 +47,8 @@ function Dashboard() {
 
   // ── Derived data ─────────────────────────────────────────
   // Filter to just the HIGH risk events (used for AlertBanner and stats)
-  const highRiskEvents = events.filter((e) => e.risk_level === "HIGH");
-  const mediumRiskCount = events.filter((e) => e.risk_level === "MEDIUM").length;
+  const highRiskEvents = events.filter((e) => e.riskLevel === "HIGH");
+  const mediumRiskCount = events.filter((e) => e.riskLevel === "MEDIUM").length;
 
   // ── Render ───────────────────────────────────────────────
   // Show loading spinner
