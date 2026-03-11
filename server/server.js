@@ -22,6 +22,7 @@ const cors = require("cors");
 // Import routes and jobs
 const eventsRouter = require("./routes/events");
 const { startNewsIngestionJob } = require("./jobs/newsIngestionJob");
+const { seedDatabase } = require("./seed");
 
 // Create the Express application
 const app = express();
@@ -50,6 +51,9 @@ async function connectDatabase() {
     });
 
     console.log("✅ MongoDB connected successfully!");
+
+    // Seed database with sample data if empty
+    await seedDatabase();
 
     // Start the background news ingestion job
     startNewsIngestionJob();
