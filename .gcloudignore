@@ -1,0 +1,63 @@
+# Google Cloud ignore file
+# Patterns in this file will be ignored when uploading to Google Cloud
+
+# Version control
+.git
+.gitignore
+
+# Dependencies
+node_modules
+npm-debug.log
+yarn-error.log
+
+# Build outputs
+dist
+build
+.next
+out
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+*.swn
+.DS_Store
+
+# Testing
+coverage
+.nyc_output
+*.lcov
+
+# Documentation
+README.md
+CONTRIBUTING.md
+CHANGELOG.md
+
+# CI/CD
+.github
+.gitlab-ci.yml
+.circleci
+
+# Temporary files
+*.tmp
+*.log
+*.pid
+
+# Local development
+.nodemon.json
+dev.js
+
+# Docker files (only needed for building)
+Dockerfile
+.dockerignore
+docker-compose.yml
+
+# Deployment files
+cloudbuild.yaml
+k8s-

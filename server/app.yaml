@@ -1,0 +1,18 @@
+runtime: nodejs18
+
+env: standard
+
+instance_class: F1
+
+handlers:
+  - url: ".*"
+    script: auto
+
+env_variables:
+  NODE_ENV: "production"
+
+automatic_scaling:
+  min_instances: 1
+  max_instances: 10
+  min_idle_instances: 1
+  max_idle_instances: 3

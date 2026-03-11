@@ -1,0 +1,329 @@
+/* ──────────────────────────────────────────────────────────────
+   App.css  –  Main stylesheet for Global News Crisis Detector
+   
+   Organised into sections:
+   1. CSS Variables (design tokens)
+   2. Reset & base styles
+   3. App layout
+   4. Header
+   5. Alert Banner
+   6. Stats Bar
+   7. Events Grid & Cards
+   8. Risk badges and bars
+   9. Loading / Error states
+   10. Footer
+   11. Animations
+   ────────────────────────────────────────────────────────────── */
+
+/* ── 1. CSS Variables ──────────────────────────────────────── */
+:root {
+  --bg-dark:       #0d1117;
+  --bg-card:       #161b22;
+  --bg-header:     #010409;
+  --border-subtle: #30363d;
+
+  --text-primary:  #e6edf3;
+  --text-muted:    #8b949e;
+  --text-accent:   #58a6ff;
+
+  --high:    #f85149;
+  --medium:  #d29922;
+  --low:     #3fb950;
+
+  --high-bg:   rgba(248, 81, 73, 0.12);
+  --medium-bg: rgba(210, 153, 34, 0.12);
+  --low-bg:    rgba(63, 185, 80, 0.12);
+
+  --radius:  10px;
+  --shadow:  0 4px 24px rgba(0, 0, 0, 0.4);
+  --transition: 0.2s ease;
+}
+
+/* ── 2. Reset & base ───────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
+  background: var(--bg-dark);
+  color: var(--text-primary);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+/* ── 3. App layout ─────────────────────────────────────────── */
+.app-wrapper {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.app-main {
+  flex: 1;
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+
+/* ── Page Container ─────────────────────────────────────── */
+.page-container {
+  width: 100%;
+}
+
+/* ── 4. Header ─────────────────────────────────────────────── */
+.app-header {
+  background: linear-gradient(135deg, #010409 0%, #0d1117 60%, #161b22 100%);
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 28px 24px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  backdrop-filter: blur(10px);
+}
+
+.header-content { max-width: 1200px; margin: 0 auto; }
+
+.app-title {
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  font-weight: 700;
+  background: linear-gradient(90deg, #58a6ff, #bc8cff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  letter-spacing: -0.5px;
+}
+
+.app-subtitle {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  margin-top: 4px;
+}
+
+/* ── 5. Alert Banner ───────────────────────────────────────── */
+.alert-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(248, 81, 73, 0.15);
+  border: 1px solid rgba(248, 81, 73, 0.5);
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  margin-bottom: 24px;
+  animation: slideDown 0.4s ease;
+}
+
+.alert-icon { font-size: 1.25rem; flex-shrink: 0; }
+
+.alert-text {
+  font-size: 0.875rem;
+  color: #ff7b72;
+  font-weight: 500;
+}
+
+/* ── 6. Stats Bar ──────────────────────────────────────────── */
+.stats-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 14px;
+  margin-bottom: 32px;
+}
+
+.stat-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  padding: 18px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  transition: transform var(--transition);
+}
+
+.stat-card:hover { transform: translateY(-2px); }
+
+.stat-value { font-size: 1.8rem; font-weight: 700; color: var(--text-accent); }
+.stat-label { font-size: 0.78rem; color: var(--text-muted); text-align: center; }
+
+.stat-high  .stat-value { color: var(--high);   }
+.stat-medium .stat-value { color: var(--medium); }
+.stat-low   .stat-value { color: var(--low);    }
+
+/* ── 7. Events Grid & Cards ────────────────────────────────── */
+.section-heading {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 16px;
+}
+
+.events-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 18px;
+}
+
+.event-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-left-width: 4px;
+  border-radius: var(--radius);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: transform var(--transition), box-shadow var(--transition);
+  box-shadow: var(--shadow);
+  animation: fadeInUp 0.35s ease both;
+}
+
+.event-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+}
+
+/* Left-border colour by risk */
+.risk-high   { border-left-color: var(--high);   background: linear-gradient(135deg, var(--high-bg), var(--bg-card)); }
+.risk-medium { border-left-color: var(--medium); background: linear-gradient(135deg, var(--medium-bg), var(--bg-card)); }
+.risk-low    { border-left-color: var(--low);    background: linear-gradient(135deg, var(--low-bg), var(--bg-card)); }
+
+/* Card header */
+.card-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.event-type-icon { font-size: 1.4rem; flex-shrink: 0; margin-top: 2px; }
+
+.event-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  flex: 1;
+  line-height: 1.4;
+}
+
+/* Card meta */
+.card-meta {
+  display: flex;
+  gap: 16px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+/* Description */
+.event-description {
+  font-size: 0.83rem;
+  color: var(--text-muted);
+  line-height: 1.55;
+}
+
+/* ── 8. Risk Badges & Bars ─────────────────────────────────── */
+.risk-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 3px 9px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.badge-risk-high   { background: var(--high-bg);   color: var(--high);   border: 1px solid var(--high);   }
+.badge-risk-medium { background: var(--medium-bg); color: var(--medium); border: 1px solid var(--medium); }
+.badge-risk-low    { background: var(--low-bg);    color: var(--low);    border: 1px solid var(--low);    }
+
+/* Score bar */
+.risk-score-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.risk-score-label {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.risk-bar-bg {
+  flex: 1;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.risk-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.6s ease;
+}
+
+.risk-bar-fill.risk-high   { background: var(--high);   }
+.risk-bar-fill.risk-medium { background: var(--medium); }
+.risk-bar-fill.risk-low    { background: var(--low);    }
+
+.risk-score-value {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* ── 9. Loading / Error states ─────────────────────────────── */
+.status-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 80px 24px;
+  color: var(--text-muted);
+}
+
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid rgba(88, 166, 255, 0.2);
+  border-top-color: var(--text-accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+.error-box { color: var(--high); }
+.error-icon { font-size: 2rem; }
+
+/* ── 11. Animations ───────────────────────────────────────── */
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Stagger card animations */
+.events-grid .event-card:nth-child(1)  { animation-delay: 0.05s; }
+.events-grid .event-card:nth-child(2)  { animation-delay: 0.10s; }
+.events-grid .event-card:nth-child(3)  { animation-delay: 0.15s; }
+.events-grid .event-card:nth-child(4)  { animation-delay: 0.20s; }
+.events-grid .event-card:nth-child(5)  { animation-delay: 0.25s; }
+.events-grid .event-card:nth-child(6)  { animation-delay: 0.30s; }
+.events-grid .event-card:nth-child(7)  { animation-delay: 0.35s; }
+.events-grid .event-card:nth-child(8)  { animation-delay: 0.40s; }
+
+/* ── Responsive ───────────────────────────────────────────── */
+@media (max-width: 600px) {
+  .events-grid { grid-template-columns: 1fr; }
+  .stats-bar   { grid-template-columns: repeat(2, 1fr); }
+}

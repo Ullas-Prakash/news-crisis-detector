@@ -1,0 +1,68 @@
+steps:
+  # Build backend image
+  - name: "gcr.io/cloud-builders/docker"
+    args:
+      [
+        "build",
+        "-t",
+        "gcr.io/$PROJECT_ID/crisis-server:$SHORT_SHA",
+        "-t",
+        "gcr.io/$PROJECT_ID/crisis-server:latest",
+        "./server",
+      ]
+    id: "build-server"
+
+  # Build frontend image
+  - name: "gcr.io/cloud-builders/docker"
+    args:
+      [
+        "build",
+        "-t",
+        "gcr.io/$PROJECT_ID/crisis-client:$SHORT_SHA",
+        "-t",
+        "gcr.io/$PROJECT_ID/crisis-client:latest",
+        "./client",
+      ]
+    id: "build-client"
+
+  # Push server image
+  - name: "gcr.io/cloud-builders/docker"
+    args: ["push", "gcr.io/$PROJECT_ID/crisis-server"]
+    id: "push-server"
+
+  # Push client image
+  - name: "gcr.io/cloud-builders/docker"
+    args: ["push", "gcr.io/$PROJECT_ID/crisis-client"]
+    id: "push-client"
+
+  # Deploy server to Cloud Run
+  - name: "gcr.io/cloud-builders/gke-deploy"
+    args:
+      - run
+      - --filename=./server
+      - --image=gcr.io/$PROJECT_ID/crisis-server:$SHORT_SHA
+      - --location=us-central1
+      - --output=./output
+    id: "deploy-server"
+
+  # Deploy client to Cloud Run
+  - name: "gcr.io/cloud-builders/gke-deploy"
+    args:
+      - run
+      - --filename=./client
+      - --image=gcr.io/$PROJECT_ID/crisis-client:$SHORT_SHA
+      - --location=us-central1
+      - --output=./output
+    id: "deploy-client"
+
+images:
+  - "gcr.io/$PROJECT_ID/crisis-server:$SHORT_SHA"
+  - "gcr.io/$PROJECT_ID/crisis-server:latest"
+  - "gcr.io/$PROJECT_ID/crisis-client:$SHORT_SHA"
+  - "gcr.io/$PROJECT_ID/crisis-client:latest"
+
+options:
+  machineType: "N1_HIGHCPU_8"
+  logging: CLOUD_LOGGING_ONLY
+
+timeout: "3600s"
