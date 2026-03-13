@@ -8,7 +8,8 @@
 import axios from "axios";
 
 // The base URL of our backend server
-const API_BASE_URL = import.meta.env.VITE_API_URL ;
+const API_BASE_URL = import.meta.env.VITE_API_URL || "https://crisis-server-427314166006.us-central1.run.app";
+ ;
 
 const api = axios.create({
   baseURL: `${API_BASE_URL}/api`,

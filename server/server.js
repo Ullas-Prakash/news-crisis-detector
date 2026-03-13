@@ -1,37 +1,24 @@
 // ─────────────────────────────────────────────────────────────
-// server.js  –  Entry point for the backend
-//
-// This file:
-//  1. Loads environment variables from .env
-//  2. Creates an Express web server
-//  3. Connects to MongoDB
-//  4. Sets up CORS and JSON middleware
-//  5. Seeds initial database data
-//  6. Starts background news ingestion job
-//  7. Registers API routes
-//  8. Starts listening on specified port
+// server.js – Entry point for the backend
+// Compatible with Docker + Google Cloud Run
 // ─────────────────────────────────────────────────────────────
 
-// Load environment variables from .env file
 require("dotenv").config();
 
 const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
 
-// Import routes and jobs
+// Import routes and background jobs
 const eventsRouter = require("./routes/events");
 const { startNewsIngestionJob } = require("./jobs/newsIngestionJob");
 const { seedDatabase } = require("./seed");
 
-// Create the Express application
+// Create Express app
 const app = express();
 
 // ── Middleware ────────────────────────────────────────────────
-// cors() lets our React frontend (on port 5173) call this server
 app.use(cors());
-
-// express.json() lets the server read JSON from request bodies
 app.use(express.json());
 
 // ── Database Connection ───────────────────────────────────────
@@ -45,47 +32,40 @@ async function connectDatabase() {
 
     console.log("🔗 Connecting to MongoDB...");
 
-    await mongoose.connect(MONGODB_URI, {
-      useNewUrlParser: true,
-      useUnifiedTopology: true,
-    });
+    await mongoose.connect(MONGODB_URI);
 
     console.log("✅ MongoDB connected successfully!");
 
-    // Seed database with sample data if empty
+    // Seed database if empty
     await seedDatabase();
 
-    // Start the background news ingestion job
+    // Start background ingestion job
     startNewsIngestionJob();
+
   } catch (error) {
     console.error("❌ MongoDB connection failed:", error.message);
-    console.error("Database operations will be unavailable");
-    // Don't exit - allow server to run without database for testing
+    console.error("⚠️ Server will continue running without database.");
   }
 }
 
 // ── Routes ────────────────────────────────────────────────────
-// Health check endpoint
+
+// Health check
 app.get("/", (req, res) => {
   res.json({
     message: "🌍 Crisis Intelligence Platform API is running!",
     version: "2.0.0",
-    features: [
-      "MongoDB Integration",
-      "Live News Ingestion",
-      "Risk Scoring",
-      "Analytics",
-      "Advanced Search",
-    ],
+    status: "healthy",
   });
 });
 
-// Events API routes
+// Events API
 app.use("/api/events", eventsRouter);
 
 // ── Error Handling ────────────────────────────────────────────
 app.use((err, req, res, next) => {
   console.error("Error:", err.message);
+
   res.status(500).json({
     success: false,
     message: "Internal Server Error",
@@ -93,30 +73,33 @@ app.use((err, req, res, next) => {
   });
 });
 
-// ── Start the server ──────────────────────────────────────────
-const PORT = process.env.PORT || 5000;
+// ── Start Server ──────────────────────────────────────────────
+
+// Cloud Run provides PORT automatically
+const PORT = process.env.PORT || 8080;
 
 async function startServer() {
   try {
-    // Connect to database
+    // Connect database first
     await connectDatabase();
 
-    // Start listening
-    app.listen(PORT, () => {
-      console.log(`\n${"═".repeat(60)}`);
-      console.log(`✅ Crisis Intelligence Platform is ONLINE`);
-      console.log(`${"═".repeat(60)}`);
-      console.log(`🚀 Server: http://localhost:${PORT}`);
-      console.log(`📡 API: http://localhost:${PORT}/api/events`);
-      console.log(`📊 Analytics: http://localhost:${PORT}/api/events/analytics`);
-      console.log(`🔍 Search: http://localhost:${PORT}/api/events/search`);
-      console.log(`${"═".repeat(60)}\n`);
+    // Start Express server
+    app.listen(PORT, "0.0.0.0", () => {
+      console.log("\n" + "═".repeat(60));
+      console.log("✅ Crisis Intelligence Platform is ONLINE");
+      console.log("═".repeat(60));
+      console.log(`🚀 Server running on port ${PORT}`);
+      console.log(`📡 API endpoint: /api/events`);
+      console.log(`📊 Analytics: /api/events/analytics`);
+      console.log(`🔍 Search: /api/events/search`);
+      console.log("═".repeat(60) + "\n");
     });
+
   } catch (error) {
-    console.error("Failed to start server:", error.message);
+    console.error("❌ Failed to start server:", error.message);
     process.exit(1);
   }
 }
 
-// Start the server
+// Start application
 startServer();

@@ -12,7 +12,7 @@ function Navbar() {
         <div className="navbar-brand">
           <Link to="/">
             <span className="brand-icon">🌐</span>
-            <span className="brand-text">Crisis Intel</span>
+            <span className="brand-text">Crisis Detector</span>
           </Link>
         </div>
 
